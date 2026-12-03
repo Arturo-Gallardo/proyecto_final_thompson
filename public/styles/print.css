@@ -1,0 +1,107 @@
+.receipt {
+  width: min(100%, 74mm);
+  padding: 3mm;
+  border: 1px solid var(--line);
+  background: #fff;
+  color: #171717;
+  overflow-wrap: anywhere;
+  font: 12px/1.35 monospace;
+}
+
+.receipt-head {
+  text-align: center;
+}
+
+.receipt-head .store-logo,
+.report-paper .store-logo {
+  display: block;
+  width: 30mm;
+  max-width: 100%;
+  height: auto;
+  margin: 0 auto 2mm;
+}
+
+.receipt-head h2 {
+  margin: 4px 0;
+  font-size: 16px;
+  text-transform: uppercase;
+}
+
+.receipt th,
+.receipt td {
+  padding: 4px 2px;
+  border-color: #bdbdbd;
+  background: #fff;
+  color: inherit;
+  font-size: inherit;
+}
+
+.receipt .numeric {
+  white-space: nowrap;
+}
+
+.receipt .grand-total {
+  border-top: 1px solid;
+  padding-top: 4px;
+}
+
+.report-footer {
+  margin-top: 24px;
+}
+
+@media print {
+  :root,
+  body {
+    background: #fff;
+    color: #000;
+  }
+
+  body.signed-in {
+    display: block;
+    min-height: 0;
+  }
+
+  body > :not(#print) {
+    display: none !important;
+  }
+
+  #print[hidden] {
+    display: block !important;
+  }
+
+  .receipt {
+    border: 0;
+    width: 74mm;
+    max-width: 100%;
+    padding: 0;
+  }
+
+  .receipt .store-logo {
+    filter: grayscale(1) contrast(2);
+  }
+
+  thead {
+    display: table-header-group;
+  }
+
+  tr,
+  .report-footer {
+    break-inside: avoid;
+  }
+
+  th,
+  td,
+  tbody tr:nth-child(even) {
+    border-color: #aaa;
+    background: #fff;
+    color: #000;
+  }
+
+  .table-scroll {
+    overflow: visible;
+  }
+
+  .report-paper {
+    font-size: 10pt;
+  }
+}
