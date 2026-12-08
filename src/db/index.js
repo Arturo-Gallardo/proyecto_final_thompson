@@ -152,24 +152,25 @@ if (db.prepare("PRAGMA user_version").get().user_version === 5) {
   });
 }
 
-function paged(sql, table, where, args, order, params) {
+function paged(sql, table, where, args, order, params, pageSize = 12) {
   const { count } = get(
     "SELECT COUNT(*) AS count FROM " + table + where,
     ...args,
   );
   const page = Math.min(
-    Math.ceil(count / 12) || 1,
+    Math.ceil(count / pageSize) || 1,
     Math.max(1, Math.trunc(Number(params.get("page"))) || 1),
   );
   return {
     rows: all(
-      sql + where + " ORDER BY " + order + " LIMIT 12 OFFSET ?",
+      sql + where + " ORDER BY " + order + " LIMIT ? OFFSET ?",
       ...args,
-      (page - 1) * 12,
+      pageSize,
+      (page - 1) * pageSize,
     ),
     count,
     page,
-    pageSize: 12,
+    pageSize,
   };
 }
 

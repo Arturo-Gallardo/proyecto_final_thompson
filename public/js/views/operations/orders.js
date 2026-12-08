@@ -22,6 +22,8 @@ export function orderView(kind) {
   const scan = $("#scan", root);
   const input = controls(scan, "code");
   const lookup = $("#lookup", root);
+  const lookupResults = $("#lookup-results", root);
+  const lookupPages = $("#lookup-pages", root);
   const cartForm = $("#cart", root);
   if (!sale) controls(cartForm, "supplier").value = session.business.supplier;
   const cartItems = $("#cart-items", root);
@@ -35,6 +37,8 @@ export function orderView(kind) {
   let saving = false;
   let validPreview = false;
   let term = "";
+  let pageSize = 0;
+  let firstProduct = 0;
 
   function payload() {
     return {
@@ -163,13 +167,14 @@ export function orderView(kind) {
   };
   async function search(page = 1) {
     const ticket = ++lookupSequence;
+    firstProduct = (page - 1) * pageSize;
     try {
       const result = await api(
-        "/products?" + query({ q: term, state: 1, page }),
+        "/products?" + query({ q: term, state: 1, page, pageSize }),
       );
       if (ticket !== lookupSequence) return;
-      const box = $("#lookup-results", root);
-      box.innerHTML = result.rows.length
+      firstProduct = (result.page - 1) * result.pageSize;
+      lookupResults.innerHTML = result.rows.length
         ? result.rows
             .map(
               (item) => `
@@ -191,7 +196,7 @@ export function orderView(kind) {
             )
             .join("")
         : '<p class="muted">No se encontraron productos.</p>';
-      box.onclick = (event) => {
+      lookupResults.onclick = (event) => {
         const item = result.rows.find(
           (row) => row.id === Number(event.target.dataset.add),
         );
@@ -203,12 +208,20 @@ export function orderView(kind) {
           message(root, error.message, true);
         }
       };
-      const pages = $("#lookup-pages", root);
-      pages.hidden = result.count <= result.pageSize;
-      pagination(pages, result, search);
+      lookupPages.hidden = result.count <= result.pageSize;
+      pagination(lookupPages, result, search);
     } catch (error) {
       if (ticket === lookupSequence) message(root, error.message, true);
     }
+  }
+  function resizeCatalog() {
+    if (!lookupResults.isConnected) return;
+    // auto-fill conserva las columnas vacías incluso antes de cargar productos.
+    const columns = getComputedStyle(lookupResults).gridTemplateColumns.split(" ").length;
+    const nextPageSize = columns * 2;
+    if (nextPageSize === pageSize) return;
+    pageSize = nextPageSize;
+    search(Math.floor(firstProduct / pageSize) + 1);
   }
   lookup.onsubmit = (event) => {
     event.preventDefault();
@@ -261,6 +274,7 @@ export function orderView(kind) {
   });
   const screen = [...main.childNodes];
   draw();
-  search();
+  resizeCatalog();
+  new ResizeObserver(resizeCatalog).observe(lookupResults);
   if (window.matchMedia("(pointer: fine)").matches) input.focus();
 }

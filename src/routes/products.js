@@ -12,6 +12,10 @@ async function productsRoutes(req, res, { pathname, params, method, user }) {
     const conditions = [];
     const args = [];
     productFilters(params, conditions, args);
+    const requestedSize = params.get("pageSize");
+    const pageSize = requestedSize === null
+      ? undefined
+      : integer(Number(requestedSize), "el tamaño de página", 1, 200);
     return send(
       res,
       paged(
@@ -21,6 +25,7 @@ async function productsRoutes(req, res, { pathname, params, method, user }) {
         args,
         "name,id",
         params,
+        pageSize,
       ),
     );
   }
