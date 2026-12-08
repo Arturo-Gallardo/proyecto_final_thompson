@@ -47,7 +47,8 @@ export function manageView({ path, label, headers, rowCells, numeric, fill, prep
 
   function edit(item) {
     editor.replaceChildren(template.content.cloneNode(true));
-    $("h2", editor).textContent = (item ? "Editar " : "Nuevo ") + label;
+    const heading = $("h2", editor);
+    heading.textContent = (item ? "Editar " : "Nuevo ") + label;
     const form = $("form", editor);
     const deleteButton = $("#delete", form);
     if (item) controls(form, "active").value = item.active;
@@ -98,6 +99,12 @@ export function manageView({ path, label, headers, rowCells, numeric, fill, prep
         showError(error);
       }
     };
+
+    if (item) {
+      heading.tabIndex = -1;
+      heading.focus({ preventScroll: true });
+      editor.scrollIntoView({ block: "start" });
+    }
   }
 
   load();

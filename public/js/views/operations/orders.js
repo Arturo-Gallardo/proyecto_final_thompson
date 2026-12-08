@@ -29,6 +29,7 @@ export function orderView(kind) {
   const cartItems = $("#cart-items", root);
   const cartNotice = $("#cart-notice", root);
   const confirmButton = $("#confirm", root);
+  const clearButton = $("#clear-cart", root);
   const cart = new Map();
   const requestId = crypto.randomUUID();
   let previewSequence = 0;
@@ -52,14 +53,16 @@ export function orderView(kind) {
       })),
     };
   }
-  function updateConfirm() {
-    confirmButton.disabled = saving || scanning > 0 || !validPreview;
+  function updateCartButtons() {
+    const pending = saving || scanning > 0;
+    confirmButton.disabled = pending || !validPreview;
+    clearButton.disabled = pending || !cart.size;
   }
   // Esperamos los totales del servidor antes de dejar confirmar.
   async function preview() {
     const index = ++previewSequence;
     validPreview = false;
-    updateConfirm();
+    updateCartButtons();
     const output = $("#cart-totals", root);
     output.classList.remove("error");
     output.innerHTML = "";
@@ -83,7 +86,7 @@ export function orderView(kind) {
       }
       output.innerHTML = operationTotals(data);
       validPreview = true;
-      updateConfirm();
+      updateCartButtons();
     } catch (error) {
       if (index === previewSequence) {
         output.classList.add("error");
@@ -160,7 +163,7 @@ export function orderView(kind) {
     input.value = "";
     input.focus({ preventScroll: true });
     scanning++;
-    updateConfirm();
+    updateCartButtons();
     queue = queue.then(async () => {
       try {
         add(await api("/products/code?" + query({ code })));
@@ -168,7 +171,7 @@ export function orderView(kind) {
         message(root, error.message, true);
       } finally {
         scanning--;
-        updateConfirm();
+        updateCartButtons();
       }
     });
   };
@@ -249,18 +252,25 @@ export function orderView(kind) {
     cart.delete(Number(event.target.dataset.remove));
     draw();
   };
+  clearButton.onclick = () => {
+    if (clearButton.disabled) return;
+    cart.clear();
+    clearTimeout(noticeTimer);
+    cartNotice.textContent = "";
+    draw();
+  };
   cartForm.onsubmit = async (event) => {
     event.preventDefault();
     if (saving || !validPreview || scanning) return;
     saving = true;
-    updateConfirm();
+    updateCartButtons();
     try {
       const record = await api("/operations/" + kind, "POST", payload());
       if (root.isConnected) receiptView(record, () => location.reload(), false);
     } catch (error) {
       message(root, error.message, true);
       saving = false;
-      updateConfirm();
+      updateCartButtons();
     }
   };
   historyPanel($("#history", root), kind, async (id) => {

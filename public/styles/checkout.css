@@ -122,8 +122,12 @@
 #cart-totals {
   margin: 14px 0;
 }
-#confirm {
+#confirm,
+#clear-cart {
   width: 100%;
+}
+#clear-cart {
+  margin-top: 8px;
 }
 
 #cart .grand-total {
