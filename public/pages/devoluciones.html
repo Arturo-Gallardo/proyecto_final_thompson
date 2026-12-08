@@ -1,0 +1,40 @@
+    <main id="main" hidden>
+      <div class="page-head"><h1>Devoluciones</h1></div>
+      <div id="view">
+        <section id="return-edit" class="panel" hidden>
+          <h2></h2>
+          <form>
+            <div id="return-lines"></div>
+            <label>Motivo (opcional)<textarea name="reason" maxlength="250"></textarea></label>
+            <div id="return-totals"></div>
+            <div class="actions">
+              <button class="primary" disabled>Confirmar devolución</button>
+              <button type="button" id="close-return">Cancelar</button>
+            </div>
+          </form>
+          <p class="message" role="status"></p>
+        </section>
+        <div class="split">
+          <section id="sales" class="panel">
+            <h2>Ventas</h2>
+            <form class="controls">
+              <label>Folio<input name="q"></label>
+              <button>Buscar</button>
+            </form>
+            <p class="message" role="status"></p>
+            <div class="results"></div>
+            <div class="pages actions"></div>
+          </section>
+          <section id="returns" class="panel">
+            <h2>Historial de devoluciones</h2>
+            <form class="controls">
+              <label>Folio<input name="q"></label>
+              <button>Buscar</button>
+            </form>
+            <p class="message" role="status"></p>
+            <div class="results"></div>
+            <div class="pages actions"></div>
+          </section>
+        </div>
+      </div>
+    </main>

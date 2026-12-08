@@ -101,31 +101,31 @@ body.signed-in {
   padding-block: 12px;
 }
 
-.store-nav button {
+.store-nav a {
+  display: flex;
+  align-items: center;
   min-height: 46px;
   padding-inline: 18px;
-  border: 0;
-  border-radius: 0;
-  background: transparent;
   color: #fff;
-  text-align: left;
+  font-weight: 650;
+  text-decoration: none;
 }
 
-.store-nav button:hover {
+.store-nav a:hover {
   background: #45403d;
 }
 
-.store-nav button[aria-current="page"] {
+.store-nav a[aria-current="page"] {
   background: var(--yellow);
   color: var(--ink);
 }
 
-.store-nav button:focus-visible {
+.store-nav a:focus-visible {
   outline-offset: -3px;
   outline-color: #fff;
 }
 
-.store-nav button[aria-current="page"]:focus-visible {
+.store-nav a[aria-current="page"]:focus-visible {
   outline-color: var(--ink);
 }
 
@@ -249,7 +249,7 @@ body:not(.signed-in) main {
     background: var(--charcoal);
   }
 
-  .store-nav button {
+  .store-nav a {
     flex: 0 0 auto;
     padding-inline: 14px;
   }

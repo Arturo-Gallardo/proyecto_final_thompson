@@ -5,28 +5,18 @@ import {
   escapeHtml,
   message,
   money,
-  status,
   table,
   totals,
-  view,
 } from "../../core/ui.js";
-import { historyHtml, historyPanel } from "./history.js";
+import { historyPanel } from "./history.js";
 import { receiptView } from "./receipt.js";
 
 export function returnsView() {
-  const root = view(
-    "Devoluciones",
-    '<section id="return-edit" class="panel" hidden></section><div class="split">' +
-      '<section id="sales" class="panel"><h2>Ventas</h2>' +
-      historyHtml +
-      "</section>" +
-      '<section id="returns" class="panel"><h2>Historial de devoluciones</h2>' +
-      historyHtml +
-      "</section></div>",
-  );
+  const root = $("#view");
   const editor = $("#return-edit", root);
   const sales = $("#sales", root);
   let selection = 0;
+  let previewSequence = 0;
   historyPanel(
     sales,
     "sale",
@@ -44,17 +34,16 @@ export function returnsView() {
   historyPanel($("#returns", root), "return", async (id) => {
     try {
       const record = await api("/operations/" + id);
-      if (root.isConnected) receiptView(record, returnsView, true);
+      if (root.isConnected) receiptView(record, () => location.reload(), true);
     } catch (error) {
       message(root, error.message, true);
     }
   });
   function edit(sale) {
     editor.hidden = false;
-    editor.innerHTML =
-      "<h2>Venta " +
-      escapeHtml(sale.folio) +
-      "</h2><form>" +
+    $("h2", editor).textContent = "Venta " + sale.folio;
+    message(editor);
+    $("#return-lines", editor).innerHTML =
       table(
         [
           "Código",
@@ -79,16 +68,15 @@ export function returnsView() {
             ">",
         ]),
         [2, 3],
-      ) +
-      '<label>Motivo (opcional)<textarea name="reason" maxlength="250"></textarea></label><div id="return-totals"></div>' +
-      '<div class="actions"><button class="primary" disabled>Confirmar devolución</button><button type="button" id="close-return">Cancelar</button></div>' +
-      "</form>" +
-      status;
+      );
     const form = $("form", editor);
     const submit = $("button", form);
     const output = $("#return-totals", form);
+    form.reset();
+    submit.disabled = true;
+    output.replaceChildren();
     const requestId = crypto.randomUUID();
-    let sequence = 0;
+    previewSequence++;
     function payload() {
       const lines = sale.lines
         .map((line) => ({
@@ -105,21 +93,22 @@ export function returnsView() {
     }
     form.oninput = async (event) => {
       if (event.target.name === "reason") return;
-      const ticket = ++sequence;
+      const ticket = ++previewSequence;
       submit.disabled = true;
       output.innerHTML = "";
       const data = payload();
       if (!data.lines.length) return;
       try {
         const result = await api("/operations/return/preview", "POST", data);
-        if (ticket !== sequence) return;
+        if (ticket !== previewSequence) return;
         output.innerHTML = totals({ "Total a devolver": money(result.total) });
         submit.disabled = false;
       } catch (error) {
-        if (ticket === sequence) message(editor, error.message, true);
+        if (ticket === previewSequence) message(editor, error.message, true);
       }
     };
     $("#close-return", editor).onclick = () => {
+      previewSequence++;
       editor.hidden = true;
     };
     form.onsubmit = async (event) => {
@@ -127,7 +116,7 @@ export function returnsView() {
       submit.disabled = true;
       try {
         const record = await api("/operations/return", "POST", payload());
-        if (root.isConnected) receiptView(record, returnsView, false);
+        if (root.isConnected) receiptView(record, () => location.reload(), false);
       } catch (error) {
         message(editor, error.message, true);
         submit.disabled = false;

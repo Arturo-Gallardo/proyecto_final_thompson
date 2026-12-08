@@ -1,0 +1,24 @@
+    <template id="receipt-template">
+      <div class="page-head"><h1></h1></div>
+      <div id="view">
+        <div class="actions">
+          <button class="primary" id="print-ticket">Imprimir</button>
+          <button id="next-operation"></button>
+        </div>
+        <p class="message" role="status"></p>
+        <article class="receipt">
+          <header class="receipt-head">
+            <img class="store-logo" src="/images/law-logo.png" alt="Supermercado LAW" width="1672" height="941">
+            <strong data-business></strong><br>
+            <span data-address></span>
+            <br data-phone hidden><span data-phone hidden></span>
+            <h2></h2>
+            <strong data-copy hidden>COPIA</strong>
+          </header>
+          <p data-details></p>
+          <div data-items></div>
+          <div data-totals></div>
+          <p data-footer></p>
+        </article>
+      </div>
+    </template>

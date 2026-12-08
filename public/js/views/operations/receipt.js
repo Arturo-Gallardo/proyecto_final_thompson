@@ -1,14 +1,12 @@
 import {
   $,
   escapeHtml,
+  main,
   message,
   money,
   operationTotals,
   printDocument,
-  status,
-  storeLogo,
   table,
-  view,
 } from "../../core/ui.js";
 
 const receipts = {
@@ -50,40 +48,38 @@ export function receiptView(record, back, copy) {
     money(line.amount),
   ]);
 
-  // Este mismo ticket se usa en pantalla y al imprimir.
-  const html = `
-    <article class="receipt">
-      <header class="receipt-head">
-        ${storeLogo}
-        <strong>${escapeHtml(business.name)}</strong><br>
-        ${escapeHtml(business.address)}
-        ${business.phone ? `<br>Tel. ${escapeHtml(business.phone)}` : ""}
-        <h2>${title}</h2>
-        ${copy ? "<strong>COPIA</strong>" : ""}
-      </header>
-      <p>${details.map(([label, value]) => `${label}: ${escapeHtml(value)}`).join("<br>")}</p>
-      ${table(["Cant.", "Artículo", "P. unit.", "Importe"], items, [0, 2, 3])}
-      ${operationTotals(record)}
-      ${purchase ? "" : `<p>${escapeHtml(business.footer)}</p>`}
-    </article>`;
-
-  const root = view(
-    copy ? "Comprobante" : saved,
-    `
-    <div class="actions">
-      <button class="primary" id="print-ticket">Imprimir</button>
-      <button id="next-operation">${copy ? "Volver" : next}</button>
-    </div>
-    ${status}
-    ${html}`,
+  const content = $("#receipt-template").content.cloneNode(true);
+  $("h1", content).textContent = copy ? "Comprobante" : saved;
+  const root = $("#view", content);
+  const article = $(".receipt", root);
+  $("h2", article).textContent = title;
+  $("[data-business]", article).textContent = business.name;
+  $("[data-address]", article).textContent = business.address;
+  if (business.phone) {
+    for (const field of article.querySelectorAll("[data-phone]")) field.hidden = false;
+    $("span[data-phone]", article).textContent = "Tel. " + business.phone;
+  }
+  $("[data-copy]", article).hidden = !copy;
+  $("[data-details]", article).innerHTML = details
+    .map(([label, value]) => label + ": " + escapeHtml(value))
+    .join("<br>");
+  $("[data-items]", article).innerHTML = table(
+    ["Cant.", "Artículo", "P. unit.", "Importe"], items, [0, 2, 3],
   );
+  $("[data-totals]", article).innerHTML = operationTotals(record);
+  const footer = $("[data-footer]", article);
+  footer.hidden = purchase;
+  footer.textContent = business.footer;
 
   $("#print-ticket", root).onclick = async () => {
     try {
-      await printDocument(html, true);
+      await printDocument(article.cloneNode(true), true);
     } catch {
       message(root, "No se pudo abrir la impresión.", true);
     }
   };
-  $("#next-operation", root).onclick = back;
+  const nextOperation = $("#next-operation", root);
+  nextOperation.textContent = copy ? "Volver" : next;
+  nextOperation.onclick = back;
+  main.replaceChildren(content);
 }

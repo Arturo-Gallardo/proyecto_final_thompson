@@ -9,7 +9,9 @@ async function usersRoutes(req, res, { pathname, params, method, user }) {
     return send(
       res,
       user.role === "admin"
-        ? all("SELECT id,name FROM users ORDER BY name,id")
+        ? all(`SELECT id,name FROM users
+               WHERE deleted=0 OR EXISTS (SELECT 1 FROM operations WHERE user_id=users.id)
+               ORDER BY name,id`)
         : [user],
     );
   }
@@ -21,7 +23,7 @@ async function usersRoutes(req, res, { pathname, params, method, user }) {
       paged(
         users,
         "users",
-        " WHERE instr(lower(username),lower(?))>0 OR instr(lower(name),lower(?))>0",
+        " WHERE deleted=0 AND (instr(lower(username),lower(?))>0 OR instr(lower(name),lower(?))>0)",
         [q, q],
         "username,id",
         params,
@@ -29,13 +31,25 @@ async function usersRoutes(req, res, { pathname, params, method, user }) {
     );
   }
   const match = /^\/api\/users(?:\/(\d+))?$/.exec(pathname);
+  if (match?.[1] && method === "DELETE") {
+    admin(user);
+    const id = Number(match[1]);
+    if (id === user.id) fail("No puedes eliminar tu propia cuenta.", 409);
+    // Conservamos la referencia de los movimientos en los reportes.
+    const result = run(
+      "UPDATE users SET deleted=1,active=0 WHERE id=? AND deleted=0",
+      id,
+    );
+    if (!result.changes) fail("Usuario no encontrado.", 404);
+    return send(res, {});
+  }
   if (
     match &&
     ((method === "POST" && !match[1]) || (method === "PUT" && match[1]))
   ) {
     admin(user);
     const body = await readBody(req);
-    const id = Number(match[1]) || 0;
+    const id = match[1] ? Number(match[1]) : null;
     const username = field(body.username, "usuario", 60);
     const name = field(body.name, "nombre");
     const role = body.role;
@@ -55,10 +69,10 @@ async function usersRoutes(req, res, { pathname, params, method, user }) {
       res,
       transaction(() => {
         if (
-          get("SELECT id FROM users WHERE username=? AND id<>?", username, id)
+          get("SELECT id FROM users WHERE username=? AND id<>?", username, id ?? 0)
         )
           fail("Ese usuario ya existe.", 409);
-        if (!id) {
+        if (id === null) {
           const result = run(
             "INSERT INTO users(username,name,password,role,active) VALUES(?,?,?,?,?)",
             username,
@@ -69,7 +83,7 @@ async function usersRoutes(req, res, { pathname, params, method, user }) {
           );
           return get(users + " WHERE id=?", result.lastInsertRowid);
         }
-        if (!get("SELECT id FROM users WHERE id=?", id))
+        if (!get("SELECT id FROM users WHERE id=? AND deleted=0", id))
           fail("Usuario no encontrado.", 404);
         run(
           "UPDATE users SET username=?,name=?,role=?,active=?,password=COALESCE(?,password) WHERE id=?",

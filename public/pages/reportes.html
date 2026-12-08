@@ -1,0 +1,58 @@
+    <main id="main" hidden>
+      <div class="page-head"><h1>Reportes</h1></div>
+      <div id="view">
+        <section class="panel">
+          <label class="report-picker">Reporte
+            <select id="report-type">
+              <option value="inventory">Inventario actual</option>
+              <option value="sales">Ventas por rango</option>
+              <option value="detail">Detalle de ventas</option>
+              <option value="purchases" data-admin-only hidden>Compras por rango</option>
+              <option value="returns">Devoluciones por rango</option>
+              <option value="cash">Corte de caja</option>
+              <option value="movements">Movimientos por usuario</option>
+            </select>
+          </label>
+          <form id="report-filter" class="controls">
+            <fieldset id="inventory-filters" class="report-filters" hidden disabled>
+              <label>Buscar<input name="q" placeholder="Código o nombre"></label>
+              <label>Estado<select name="state"><option value="">Todos</option><option value="1">Activo</option><option value="0">Inactivo</option></select></label>
+            </fieldset>
+            <fieldset id="date-filters" class="report-filters" hidden disabled>
+              <label id="period-filter" hidden>Periodo
+                <select id="period">
+                  <option value="0">Diario</option>
+                  <option value="6">Semanal</option>
+                  <option value="month">Mensual</option>
+                  <option value="custom">Personalizado</option>
+                </select>
+              </label>
+              <label><span id="from-label">Desde</span><input type="date" name="from"></label>
+              <label id="to-filter">Hasta<input type="date" name="to"></label>
+              <label id="staff-filter">Usuario<select name="user"><option value="">Todos</option></select></label>
+            </fieldset>
+            <button>Aplicar filtros</button>
+          </form>
+          <div class="actions">
+            <button class="primary" id="print-report" disabled>Imprimir reporte</button>
+            <a class="button" id="csv" hidden>Exportar CSV</a>
+          </div>
+          <p class="message" role="status"></p>
+          <div id="report-results"></div>
+          <div class="pages actions"></div>
+        </section>
+      </div>
+    </main>
+    <template id="report-paper">
+      <article class="report-paper">
+        <img class="store-logo" src="/images/law-logo.png" alt="Supermercado LAW" width="1672" height="941">
+        <strong data-business></strong>
+        <h1></h1>
+        <p>Generado: <span data-date></span><br>Filtros: <span data-filters></span></p>
+        <div data-results></div>
+        <footer class="report-footer">
+          Responsable: <span data-responsible></span><br>
+          Firma o Vo. Bo. __________________________
+        </footer>
+      </article>
+    </template>

@@ -25,14 +25,6 @@ function message(root, value = "", error = false) {
     node.classList.toggle("error", error);
   }
 }
-const status = '<p class="message" role="status"></p>';
-const storeLogo =
-  '<img class="store-logo" src="/images/law-logo.png" alt="Supermercado LAW" width="1672" height="941">';
-const activeOptions =
-  '<option value="1">Activo</option><option value="0">Inactivo</option>';
-const stateOptions = '<option value="">Todos</option>' + activeOptions;
-const roleOptions =
-  '<option value="admin">Administrador</option><option value="operator">Operador</option>';
 function table(headers, rows, numeric = []) {
   const cells = (tag, values) =>
     values
@@ -118,16 +110,6 @@ function operationTotals(record) {
   amounts.Total = money(record.total);
   return totals(amounts);
 }
-function view(title, html) {
-  main.innerHTML =
-    '<div class="page-head"><h1>' +
-    escapeHtml(title) +
-    '</h1></div><div id="view">' +
-    html +
-    "</div>";
-  return $("#view");
-}
-
 function productImage(product, style) {
   const name = escapeHtml(product.name);
   return (
@@ -155,13 +137,13 @@ main.addEventListener("click", (event) => {
 });
 
 // El navegador imprime esta copia y al cerrar el diálogo la quitamos.
-async function printDocument(html, ticket = false) {
+async function printDocument(content, ticket = false) {
   const output = $("#print");
   const page = document.createElement("style");
   page.textContent = ticket
     ? "@page { size: auto; margin: 3mm; }"
     : "@page { size: A4; margin: 12mm; }";
-  output.innerHTML = html;
+  output.replaceChildren(content);
   document.head.append(page);
   const cleanup = () => {
     page.remove();
@@ -189,18 +171,12 @@ export {
   roleName,
   stateName,
   message,
-  status,
-  storeLogo,
-  activeOptions,
-  stateOptions,
-  roleOptions,
   table,
   pagination,
   controls,
   busy,
   totals,
   operationTotals,
-  view,
   productImage,
   printDocument,
 };

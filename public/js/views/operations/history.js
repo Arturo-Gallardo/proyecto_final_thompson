@@ -7,7 +7,6 @@ import {
   money,
   pagination,
   query,
-  status,
   table,
 } from "../../core/ui.js";
 
@@ -58,7 +57,3 @@ export function historyPanel(root, kind, select, label = "Ver") {
   };
   load();
 }
-export const historyHtml =
-  '<form class="controls"><label>Folio<input name="q"></label><button>Buscar</button></form>' +
-  status +
-  '<div class="results"></div><div class="pages actions"></div>';

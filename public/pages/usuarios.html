@@ -1,0 +1,36 @@
+    <main id="main" hidden>
+      <div class="page-head"><h1>Usuarios</h1></div>
+      <div id="view">
+        <section class="panel">
+          <form id="list-filter" class="controls">
+            <label>Buscar<input name="q" placeholder="Usuario o nombre"></label>
+            <button>Buscar</button>
+            <button type="button" id="new" class="primary" data-admin-only hidden>Nuevo usuario</button>
+          </form>
+          <p class="message" role="status"></p>
+          <div id="editor"></div>
+          <div id="results"></div>
+          <div class="pages actions"></div>
+        </section>
+        <template id="editor-template">
+          <section class="panel">
+            <h2></h2>
+            <form class="stack">
+              <label>Usuario<input name="username" required maxlength="60"></label>
+              <label>Nombre<input name="name" required></label>
+              <label><span id="password-label">Contraseña</span>
+                <input name="password" type="password" minlength="8" required>
+              </label>
+              <label>Rol<select name="role"><option value="admin">Administrador</option><option value="operator" selected>Operador</option></select></label>
+              <label>Estado<select name="active"><option value="1">Activo</option><option value="0">Inactivo</option></select></label>
+              <div class="actions">
+                <button class="primary">Guardar</button>
+                <button type="button" id="cancel">Cancelar</button>
+                <button type="button" id="delete" class="danger" hidden>Eliminar</button>
+              </div>
+            </form>
+            <p class="message" role="status"></p>
+          </section>
+        </template>
+      </div>
+    </main>

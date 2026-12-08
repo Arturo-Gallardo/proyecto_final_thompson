@@ -11,66 +11,19 @@ import {
   pagination,
   productImage,
   query,
-  status,
   totals,
-  view,
 } from "../../core/ui.js";
-import { historyHtml, historyPanel } from "./history.js";
+import { historyPanel } from "./history.js";
 import { receiptView } from "./receipt.js";
-
-const titles = { sale: "Ventas", purchase: "Compras" };
 
 export function orderView(kind) {
   const sale = kind === "sale";
-  const action = sale ? "venta" : "compra";
-  const supplierField = sale
-    ? ""
-    : `<label>Proveedor<input name="supplier" readonly value="${escapeHtml(session.business.supplier)}"></label>`;
-  const root = view(
-    titles[kind],
-    `
-    <div class="order-layout">
-      <section class="panel">
-        <h2>Catálogo</h2>
-        <form id="scan" class="controls scan">
-          <label>Código de barras
-            <span class="scan-input">
-              <span class="barcode" aria-hidden="true"></span>
-              <input name="code" required autocomplete="off">
-            </span>
-          </label>
-          <button class="primary">Agregar</button>
-        </form>
-        <form id="lookup" class="controls">
-          <label>Buscar producto<input name="q" placeholder="Nombre o código"></label>
-          <button>Buscar</button>
-        </form>
-        ${status}
-        <div id="lookup-results" class="product-grid"></div>
-        <div id="lookup-pages" hidden><div class="pages actions"></div></div>
-      </section>
-      <section class="panel cart-panel">
-        <div class="cart-heading">
-          <h2>${sale ? "Venta actual" : "Compra actual"}</h2>
-          <span id="cart-count"></span>
-        </div>
-        <form id="cart">
-          <div id="cart-items"></div>
-          ${supplierField}
-          <div id="cart-totals" aria-live="polite"></div>
-          <button class="primary" id="confirm">Confirmar ${action}</button>
-        </form>
-      </section>
-    </div>
-    <section class="panel" id="history">
-      <h2>Historial de ${titles[kind].toLowerCase()}</h2>
-      ${historyHtml}
-    </section>`,
-  );
+  const root = $("#view");
   const scan = $("#scan", root);
   const input = controls(scan, "code");
   const lookup = $("#lookup", root);
   const cartForm = $("#cart", root);
+  if (!sale) controls(cartForm, "supplier").value = session.business.supplier;
   const cartItems = $("#cart-items", root);
   const confirmButton = $("#confirm", root);
   const cart = new Map();
@@ -284,7 +237,7 @@ export function orderView(kind) {
     updateConfirm();
     try {
       const record = await api("/operations/" + kind, "POST", payload());
-      if (root.isConnected) receiptView(record, () => orderView(kind), false);
+      if (root.isConnected) receiptView(record, () => location.reload(), false);
     } catch (error) {
       message(root, error.message, true);
       saving = false;

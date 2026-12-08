@@ -5,34 +5,22 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Tienda de abarrotes</title>
     <link rel="stylesheet" href="/style.css" />
-    <script type="module" src="/app.js"></script>
+    <script type="module" src="/js/pages/login.js"></script>
   </head>
   <body>
-    <header id="header" class="store-header" hidden>
-      <div class="store-banner">
-        <strong id="store-name" class="brand">Tienda de abarrotes</strong>
-        <img
-          class="store-logo"
-          src="/images/law-logo.png"
-          alt="Supermercado LAW"
-          width="1672"
-          height="941"
-        />
-      </div>
-      <nav id="nav" class="store-nav" aria-label="Módulos"></nav>
-      <div class="account">
-        <div><strong id="identity"></strong><small id="role"></small></div>
-        <button id="logout" type="button">Cerrar sesión</button>
-      </div>
-    </header>
-    <main id="main"></main>
-    <dialog id="product-preview" aria-labelledby="preview-title">
-      <div class="preview-heading">
-        <h2 id="preview-title"></h2>
-        <form method="dialog"><button>Cerrar</button></form>
-      </div>
-      <img id="preview-image" alt="" />
-    </dialog>
-    <div id="print" hidden></div>
+    <main id="main">
+      <section class="login-card">
+        <div class="login-banner"><strong class="brand">Tienda de abarrotes</strong><img class="store-logo" src="/images/law-logo.png" alt="Supermercado LAW" width="1672" height="941"></div>
+        <div class="login-form">
+          <h1>Iniciar sesión</h1>
+          <form class="stack">
+            <label>Usuario<input name="username" required autocomplete="username"></label>
+            <label>Contraseña<input name="password" type="password" required autocomplete="current-password"></label>
+            <button class="primary">Entrar</button>
+          </form>
+          <p class="message" role="status"></p>
+        </div>
+      </section>
+    </main>
   </body>
 </html>

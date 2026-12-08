@@ -18,7 +18,7 @@ function getSession(req) {
   const session = sessions.get(token);
   const user =
     session?.expires > Date.now()
-      ? get(users + " WHERE id=? AND active=1", session.id)
+      ? get(users + " WHERE id=? AND active=1 AND deleted=0", session.id)
       : null;
   if (session && !user) sessions.delete(token);
   return { token, user };
@@ -28,7 +28,7 @@ async function authRoutes(req, res, { pathname, method, token, user }) {
   if (method === "POST" && pathname === "/api/login") {
     const body = await readBody(req);
     const account = get(
-      "SELECT * FROM users WHERE username=? AND active=1",
+      "SELECT * FROM users WHERE username=? AND active=1 AND deleted=0",
       field(body.username, "usuario"),
     );
     if (

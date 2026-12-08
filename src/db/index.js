@@ -130,6 +130,17 @@ if (db.prepare("PRAGMA user_version").get().user_version === 3) {
   });
 }
 
+if (db.prepare("PRAGMA user_version").get().user_version === 4) {
+  transaction(() => {
+    if (db.prepare("PRAGMA user_version").get().user_version !== 4) return;
+    db.exec(`
+      ALTER TABLE users ADD COLUMN deleted INTEGER NOT NULL DEFAULT 0
+        CHECK (deleted IN (0, 1));
+      PRAGMA user_version = 5;
+    `);
+  });
+}
+
 function paged(sql, table, where, args, order, params) {
   const { count } = get(
     "SELECT COUNT(*) AS count FROM " + table + where,

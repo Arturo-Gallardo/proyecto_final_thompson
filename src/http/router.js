@@ -1,23 +1,11 @@
-const { readFileSync } = require("node:fs");
-const { join } = require("node:path");
 const { fail } = require("../lib/validation");
 const { send } = require("./response");
+const { serveStatic } = require("./static");
 const { getSession, authRoutes } = require("../routes/auth");
 const { productsRoutes } = require("../routes/products");
 const { usersRoutes } = require("../routes/users");
 const { operationsRoutes } = require("../routes/operations");
 const { reportsRoutes } = require("../routes/reports");
-
-const publicDir = join(__dirname, "..", "..", "public");
-const javascript = "text/javascript; charset=utf-8";
-const css = "text/css; charset=utf-8";
-
-const staticFiles = {
-  "/": ["index.html", "text/html; charset=utf-8"],
-  "/app.js": ["app.js", javascript],
-  "/style.css": ["style.css", css],
-  "/images/law-logo.png": ["images/LAW logo.png", "image/png"],
-};
 
 const apiRoutes = {
   session: authRoutes,
@@ -28,25 +16,6 @@ const apiRoutes = {
   operations: operationsRoutes,
   reports: reportsRoutes,
 };
-
-function serveStatic(res, pathname) {
-  let file = Object.hasOwn(staticFiles, pathname) ? staticFiles[pathname] : null;
-  if (/^\/js\/(?:[a-z-]+\/)*[a-z-]+\.js$/.test(pathname))
-    file = [pathname.slice(1), javascript];
-  if (/^\/styles\/[a-z-]+\.css$/.test(pathname))
-    file = [pathname.slice(1), css];
-  if (!file) return false;
-
-  let body;
-  try {
-    body = readFileSync(join(publicDir, file[0]));
-  } catch (error) {
-    if (error.code === "ENOENT") fail("Ruta no encontrada.", 404);
-    throw error;
-  }
-  send(res, body, 200, { "Content-Type": file[1] });
-  return true;
-}
 
 async function route(req, res) {
   const { pathname, searchParams: params } = new URL(req.url, "http://localhost");

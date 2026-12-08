@@ -150,6 +150,9 @@ button:disabled {
 .controls {
   align-items: end;
 }
+.report-filters {
+  display: contents;
+}
 .actions {
   align-items: center;
   margin: 12px 0;

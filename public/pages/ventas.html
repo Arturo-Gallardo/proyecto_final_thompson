@@ -1,0 +1,47 @@
+    <main id="main" hidden>
+      <div class="page-head"><h1>Ventas</h1></div>
+      <div id="view">
+        <div class="order-layout">
+          <section class="panel">
+            <h2>Catálogo</h2>
+            <form id="scan" class="controls scan">
+              <label>Código de barras
+                <span class="scan-input">
+                  <span class="barcode" aria-hidden="true"></span>
+                  <input name="code" required autocomplete="off">
+                </span>
+              </label>
+              <button class="primary">Agregar</button>
+            </form>
+            <form id="lookup" class="controls">
+              <label>Buscar producto<input name="q" placeholder="Nombre o código"></label>
+              <button>Buscar</button>
+            </form>
+            <p class="message" role="status"></p>
+            <div id="lookup-results" class="product-grid"></div>
+            <div id="lookup-pages" hidden><div class="pages actions"></div></div>
+          </section>
+          <section class="panel cart-panel">
+            <div class="cart-heading">
+              <h2>Venta actual</h2>
+              <span id="cart-count"></span>
+            </div>
+            <form id="cart">
+              <div id="cart-items"></div>
+              <div id="cart-totals" aria-live="polite"></div>
+              <button class="primary" id="confirm">Confirmar venta</button>
+            </form>
+          </section>
+        </div>
+        <section class="panel" id="history">
+          <h2>Historial de ventas</h2>
+          <form class="controls">
+            <label>Folio<input name="q"></label>
+            <button>Buscar</button>
+          </form>
+          <p class="message" role="status"></p>
+          <div class="results"></div>
+          <div class="pages actions"></div>
+        </section>
+      </div>
+    </main>
