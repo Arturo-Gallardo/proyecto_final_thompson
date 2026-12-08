@@ -2,6 +2,8 @@ const { fail, field, integer } = require("../lib/validation");
 
 function productData(body) {
   const code = field(body.code, "código", 120);
+  if (!/^[0-9]+$/.test(code))
+    fail("El código de barras solo puede contener dígitos del 0 al 9.");
   const name = field(body.name, "nombre");
   const description = field(body.description, "descripción", 500);
   const price = integer(body.price, "el precio", 0, 100000000);
@@ -34,6 +36,7 @@ function productData(body) {
 
 // El catálogo y el reporte de inventario filtran igual.
 function productFilters(params, conditions, args, filters = []) {
+  conditions.push("deleted=0");
   const term = (params.get("q") || "").trim();
   if (term) {
     conditions.push(

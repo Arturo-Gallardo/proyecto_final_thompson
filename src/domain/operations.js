@@ -59,7 +59,7 @@ function calculate(kind, data) {
     const product = sale
       ? sale.lines.find((item) => item.id === id)
       : get(
-          "SELECT id,code,name,stock,price,tax_rate FROM products WHERE id=? AND active=1",
+          "SELECT id,code,name,stock,price,tax_rate FROM products WHERE id=? AND active=1 AND deleted=0",
           id,
         );
     if (!product) fail("Uno de los productos ya no está disponible.");

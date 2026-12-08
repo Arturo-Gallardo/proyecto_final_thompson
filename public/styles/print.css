@@ -103,5 +103,9 @@
 
   .report-paper {
     font-size: 10pt;
+    /* El espacio vertical va dentro del reporte para ocultar la fecha y URL del navegador. */
+    padding-block: 12mm;
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
   }
 }

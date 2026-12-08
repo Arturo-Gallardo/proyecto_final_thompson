@@ -28,6 +28,9 @@ startPage(() => manageView({
     stateName(row.active),
   ],
   fill(form, item) {
+    const stock = controls(form, "stock");
+    stock.disabled = Boolean(item);
+    stock.closest("label").hidden = stock.disabled;
     if (!item) return;
     for (const field of ["code", "name", "description", "taxRate"])
       controls(form, field).value = item[field];
@@ -36,6 +39,7 @@ startPage(() => manageView({
   async prepare(data) {
     data.price = cents(data.price);
     data.taxRate = Number(data.taxRate);
+    if (data.stock !== undefined) data.stock = Number(data.stock);
     data.image = data.image.size ? await dataUrl(data.image) : null;
   },
   canDelete: () => true,

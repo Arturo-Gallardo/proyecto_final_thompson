@@ -47,13 +47,11 @@
   margin-top: 3px;
 }
 .product-meta {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 4px 6px;
-  min-height: 42px;
+  display: grid;
+  justify-items: start;
+  gap: 5px;
   margin-top: auto;
+  padding-top: 8px;
 }
 .product-meta strong {
   color: var(--primary-dark);

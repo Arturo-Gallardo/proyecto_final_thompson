@@ -142,7 +142,7 @@ async function printDocument(content, ticket = false) {
   const page = document.createElement("style");
   page.textContent = ticket
     ? "@page { size: auto; margin: 3mm; }"
-    : "@page { size: A4; margin: 12mm; }";
+    : "@page { size: A4; margin: 0 12mm; }";
   output.replaceChildren(content);
   document.head.append(page);
   const cleanup = () => {
