@@ -61,13 +61,13 @@ function pagination(root, result, load) {
     page +
     " de " +
     last +
-    "</span> " +
+    '</span><div class="page-buttons">' +
     '<button type="button" data-dir="-1"' +
     (page <= 1 ? " disabled" : "") +
     ">Anterior</button> " +
     '<button type="button" data-dir="1"' +
     (page >= last ? " disabled" : "") +
-    ">Siguiente</button>";
+    ">Siguiente</button></div>";
   box.onclick = (event) => {
     const direction = Number(event.target.dataset.dir);
     if (direction) load(page + direction);

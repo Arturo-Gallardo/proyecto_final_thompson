@@ -63,7 +63,7 @@ body.signed-in {
   object-fit: contain;
 }
 
-.account {
+.account-details {
   display: grid;
   gap: 10px;
   padding: 14px 18px 18px;
@@ -90,6 +90,11 @@ body.signed-in {
 #logout:hover {
   background: var(--primary-dark);
   border-color: #fff;
+}
+
+.nav-toggle,
+.account-toggle {
+  display: none;
 }
 
 .store-nav {
@@ -207,51 +212,134 @@ body:not(.signed-in) main {
   .store-header {
     position: relative;
     display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
     height: auto;
+    z-index: 1;
     background: var(--primary);
+    border-bottom: 4px solid var(--yellow);
   }
 
   .store-banner {
-    position: static;
-    display: flex;
-    align-items: center;
+    grid-area: 1 / 2;
+    width: 112px;
     min-height: 68px;
-    padding: 12px var(--gutter);
+    padding: 0;
     border-bottom: 0;
   }
 
   .store-banner .brand {
-    font-size: clamp(17px, 3.4vw, 23px);
+    display: none;
   }
 
   .store-banner .store-logo {
-    inset: 8px 0 auto;
     width: 88px;
     height: 50px;
   }
 
   .account {
-    grid-area: 1 / 2;
-    display: flex;
-    align-items: center;
-    padding: 10px var(--gutter) 10px 0;
-    border-top: 0;
-    text-align: right;
+    grid-area: 1 / 3;
+    position: relative;
+    align-self: center;
+    justify-self: end;
+    margin-right: var(--gutter);
   }
 
-  .store-nav {
-    grid-column: 1 / -1;
-    display: flex;
-    overflow-x: auto;
-    padding: 0 var(--gutter);
-    border-top: 4px solid var(--yellow);
+  .nav-toggle {
+    grid-area: 1 / 1;
+    align-self: center;
+    justify-self: start;
+    margin-left: var(--gutter);
+  }
+
+  .nav-toggle,
+  .account-toggle {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    color: #fff;
+    background: transparent;
+    border-color: #fff9;
+  }
+
+  .nav-toggle:hover,
+  .nav-toggle[aria-expanded="true"],
+  .account-toggle:hover,
+  .account-toggle[aria-expanded="true"] {
+    background: var(--primary-dark);
+    border-color: #fff;
+  }
+
+  .nav-toggle:focus-visible,
+  .account-toggle:focus-visible {
+    outline-color: #fff;
+  }
+
+  .nav-toggle span {
+    width: 18px;
+    height: 2px;
+    background: currentColor;
+    box-shadow: 0 -6px currentColor, 0 6px currentColor;
+  }
+
+  .account-icon {
+    display: grid;
+    justify-items: center;
+    gap: 2px;
+  }
+
+  .account-icon::before,
+  .account-icon::after {
+    content: "";
+    box-sizing: border-box;
+    border: 2px solid currentColor;
+  }
+
+  .account-icon::before {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+  }
+
+  .account-icon::after {
+    width: 18px;
+    height: 9px;
+    border-radius: 8px 8px 2px 2px;
+  }
+
+  .account-details {
+    position: absolute;
+    top: calc(100% + 8px);
+    right: 0;
+    display: none;
+    width: min(232px, calc(100vw - 2 * var(--gutter)));
+    padding: 12px;
+    border: 1px solid #fff3;
     background: var(--charcoal);
   }
 
+  .account-toggle[aria-expanded="true"] + .account-details {
+    display: grid;
+  }
+
+  .store-nav {
+    position: absolute;
+    top: calc(100% + 4px);
+    inset-inline: 0;
+    display: none;
+    max-height: calc(100dvh - 72px);
+    padding: 0;
+    background: var(--charcoal);
+    box-shadow: 0 8px 16px #0003;
+  }
+
+  .nav-toggle[aria-expanded="true"] + .store-nav {
+    display: grid;
+  }
+
   .store-nav a {
-    flex: 0 0 auto;
-    padding-inline: 14px;
+    padding-inline: var(--gutter);
   }
 
   .split {
@@ -266,14 +354,6 @@ body:not(.signed-in) main {
 }
 
 @media (max-width: 520px) {
-  .account > div {
-    display: none;
-  }
-
-  .store-nav {
-    padding-inline: 0;
-  }
-
   .signed-in main {
     padding-block: 18px 25px;
   }

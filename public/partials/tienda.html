@@ -19,6 +19,16 @@
           height="941"
         />
       </div>
+      <button
+        id="nav-toggle"
+        class="nav-toggle"
+        type="button"
+        aria-label="Menú de navegación"
+        aria-controls="nav"
+        aria-expanded="false"
+      >
+        <span aria-hidden="true"></span>
+      </button>
       <nav id="nav" class="store-nav" aria-label="Módulos">
         <a href="/ventas.html">Ventas</a>
         <a href="/compras.html" data-admin-only hidden>Compras</a>
@@ -28,8 +38,20 @@
         <a href="/usuarios.html" data-admin-only hidden>Usuarios</a>
       </nav>
       <div class="account">
-        <div><strong id="identity"></strong><small id="role"></small></div>
-        <button id="logout" type="button">Cerrar sesión</button>
+        <button
+          id="account-toggle"
+          class="account-toggle"
+          type="button"
+          aria-label="Cuenta"
+          aria-controls="account-details"
+          aria-expanded="false"
+        >
+          <span class="account-icon" aria-hidden="true"></span>
+        </button>
+        <div id="account-details" class="account-details">
+          <div><strong id="identity"></strong><small id="role"></small></div>
+          <button id="logout" type="button">Cerrar sesión</button>
+        </div>
       </div>
     </header>
 {{page}}{{receipt}}    <dialog id="product-preview" aria-labelledby="preview-title">

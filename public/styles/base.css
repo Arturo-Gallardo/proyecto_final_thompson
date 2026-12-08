@@ -195,14 +195,19 @@ td input[type="number"] {
   font-variant-numeric: tabular-nums;
 }
 
-.pages span {
-  margin-right: auto;
+.pages > span {
   color: var(--muted);
   font-size: 0.87rem;
 }
+.page-buttons {
+  display: flex;
+  flex: 0 0 auto;
+  gap: 9px;
+  margin-inline-start: auto;
+}
 .pages button {
-  min-height: 31px;
-  padding: 4px 8px;
+  min-height: 38px;
+  padding: 4px 10px;
 }
 .message {
   padding: 8px 11px;

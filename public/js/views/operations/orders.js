@@ -27,6 +27,7 @@ export function orderView(kind) {
   const cartForm = $("#cart", root);
   if (!sale) controls(cartForm, "supplier").value = session.business.supplier;
   const cartItems = $("#cart-items", root);
+  const cartNotice = $("#cart-notice", root);
   const confirmButton = $("#confirm", root);
   const cart = new Map();
   const requestId = crypto.randomUUID();
@@ -39,6 +40,7 @@ export function orderView(kind) {
   let term = "";
   let pageSize = 0;
   let firstProduct = 0;
+  let noticeTimer;
 
   function payload() {
     return {
@@ -142,8 +144,13 @@ export function orderView(kind) {
       qty,
       unit: previous?.unit ?? product.price,
     });
-    message(root, "Agregado: " + product.name + ".");
+    message(root);
     draw();
+    cartNotice.textContent = `Agregado al carrito: ${product.name} (${qty})`;
+    clearTimeout(noticeTimer);
+    noticeTimer = setTimeout(() => {
+      cartNotice.textContent = "";
+    }, 2400);
   }
   // Si escanean varios seguidos, entran en el mismo orden.
   scan.onsubmit = (event) => {
@@ -151,7 +158,7 @@ export function orderView(kind) {
     const code = input.value.trim();
     if (saving || !code) return;
     input.value = "";
-    input.focus();
+    input.focus({ preventScroll: true });
     scanning++;
     updateConfirm();
     queue = queue.then(async () => {
@@ -203,7 +210,6 @@ export function orderView(kind) {
         if (!item) return;
         try {
           add(item);
-          if (sale) input.focus();
         } catch (error) {
           message(root, error.message, true);
         }

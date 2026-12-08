@@ -31,6 +31,26 @@
   pointer-events: none;
 }
 
+.cart-notice {
+  position: fixed;
+  z-index: 2;
+  inset-inline-end: var(--gutter);
+  inset-block-end: max(16px, env(safe-area-inset-bottom));
+  max-width: min(320px, calc(100% - 2 * var(--gutter)));
+  margin: 0;
+  padding: 9px 12px;
+  border: 1px solid var(--line);
+  border-inline-start: 3px solid #315d43;
+  background: var(--surface);
+  box-shadow: 0 3px 12px #0002;
+  font-size: 0.87rem;
+  overflow-wrap: anywhere;
+  pointer-events: none;
+}
+.cart-notice:empty {
+  opacity: 0;
+}
+
 .cart-heading,
 .cart-line-head {
   display: flex;
